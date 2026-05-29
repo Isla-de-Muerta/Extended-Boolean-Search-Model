@@ -1,0 +1,419 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Extended Boolean Search</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    header {
+      text-align: center;
+      margin-bottom: 2.5rem;
+    }
+
+    header h1 {
+      font-size: 2rem;
+      font-weight: 700;
+      letter-spacing: -0.5px;
+      color: #f1f5f9;
+    }
+
+    header p {
+      margin-top: 0.4rem;
+      color: #94a3b8;
+      font-size: 0.9rem;
+    }
+
+    .search-card {
+      background: #1e2130;
+      border: 1px solid #2d3347;
+      border-radius: 14px;
+      padding: 1.8rem 2rem;
+    }
+
+    .search-input-row {
+      display: flex;
+      gap: 0.75rem;
+    }
+
+    #queryInput {
+      flex: 1;
+      padding: 0.8rem 1rem;
+      font-size: 1rem;
+      background: #0f1117;
+      border: 1px solid #3a4060;
+      border-radius: 8px;
+      color: #f1f5f9;
+      outline: none;
+      transition: border-color 0.2s;
+      font-family: 'Consolas', 'Courier New', monospace;
+    }
+
+    #queryInput:focus {
+      border-color: #6366f1;
+    }
+
+    #queryInput::placeholder {
+      color: #4a5568;
+    }
+
+    #searchBtn {
+      padding: 0.8rem 1.6rem;
+      background: #6366f1;
+      color: #fff;
+      font-size: 0.95rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: background 0.2s, opacity 0.2s;
+      white-space: nowrap;
+    }
+
+    #searchBtn:hover { background: #4f52d3; }
+    #searchBtn:disabled { opacity: 0.5; cursor: not-allowed; }
+
+    .method-row {
+      display: flex;
+      gap: 1rem;
+      margin-top: 1.1rem;
+      flex-wrap: wrap;
+    }
+
+    .method-option {
+      display: flex;
+      align-items: center;
+      gap: 0.45rem;
+      cursor: pointer;
+      user-select: none;
+    }
+
+    .method-option input[type="radio"] {
+      accent-color: #6366f1;
+      width: 16px;
+      height: 16px;
+      cursor: pointer;
+    }
+
+    .method-option span {
+      font-size: 0.88rem;
+      color: #cbd5e1;
+    }
+
+    .hint {
+      margin-top: 0.85rem;
+      font-size: 0.78rem;
+      color: #4a5568;
+    }
+
+    .hint code {
+      background: #12151f;
+      padding: 0.1rem 0.35rem;
+      border-radius: 4px;
+      color: #818cf8;
+      font-family: 'Consolas', monospace;
+    }
+
+    /* Results */
+    #resultsSection {
+      margin-top: 2rem;
+      display: none;
+    }
+
+    .stats-bar {
+      display: flex;
+      gap: 1.2rem;
+      flex-wrap: wrap;
+      margin-bottom: 1.2rem;
+    }
+
+    .stat-pill {
+      background: #1e2130;
+      border: 1px solid #2d3347;
+      border-radius: 8px;
+      padding: 0.45rem 0.9rem;
+      font-size: 0.82rem;
+      color: #94a3b8;
+    }
+
+    .stat-pill strong {
+      color: #e2e8f0;
+    }
+
+    .stat-pill.highlight strong {
+      color: #818cf8;
+    }
+
+    .results-list {
+      display: flex;
+      flex-direction: column;
+      gap: 0.55rem;
+    }
+
+    .result-item {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      background: #1e2130;
+      border: 1px solid #2d3347;
+      border-radius: 10px;
+      padding: 0.75rem 1rem;
+      transition: border-color 0.15s;
+    }
+
+    .result-item:hover { border-color: #4f52d3; }
+
+    .result-rank {
+      font-size: 0.75rem;
+      color: #4a5568;
+      width: 28px;
+      flex-shrink: 0;
+    }
+
+    .result-filename {
+      flex: 1;
+      font-family: 'Consolas', monospace;
+      font-size: 0.9rem;
+      color: #c7d2fe;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+    }
+
+    a.result-filename {
+      flex: 1;
+      font-family: 'Consolas', monospace;
+      font-size: 0.9rem;
+      color: #c7d2fe;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      white-space: nowrap;
+      text-decoration: none;
+      transition: color 0.15s;
+    }
+
+    a.result-filename:hover {
+      color: #818cf8;
+      text-decoration: underline;
+    }
+
+    .result-score {
+      flex-shrink: 0;
+      margin-left: 1rem;
+    }
+
+    .score-bar-wrap {
+      display: flex;
+      align-items: center;
+      gap: 0.6rem;
+    }
+
+    .score-bar {
+      width: 80px;
+      height: 6px;
+      background: #2d3347;
+      border-radius: 3px;
+      overflow: hidden;
+    }
+
+    .score-fill {
+      height: 100%;
+      background: linear-gradient(90deg, #6366f1, #818cf8);
+      border-radius: 3px;
+      transition: width 0.3s ease;
+    }
+
+    .score-value {
+      font-size: 0.8rem;
+      color: #818cf8;
+      font-weight: 600;
+      width: 42px;
+      text-align: right;
+    }
+
+    .no-results {
+      text-align: center;
+      padding: 3rem 1rem;
+      color: #4a5568;
+      font-size: 0.95rem;
+    }
+
+    .error-msg {
+      background: #2d1a1a;
+      border: 1px solid #7f1d1d;
+      border-radius: 10px;
+      padding: 1rem 1.2rem;
+      color: #fca5a5;
+      font-size: 0.9rem;
+    }
+
+    .spinner {
+      display: inline-block;
+      width: 16px;
+      height: 16px;
+      border: 2px solid #ffffff44;
+      border-top-color: #fff;
+      border-radius: 50%;
+      animation: spin 0.6s linear infinite;
+      vertical-align: middle;
+      margin-right: 6px;
+    }
+
+    @keyframes spin { to { transform: rotate(360deg); } }
+
+    .section-title {
+      font-size: 0.78rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #475569;
+      margin-bottom: 0.7rem;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <h1>Extended Boolean Search</h1>
+      <p>Inverted Index &amp; Sequential Search &mdash; p-norm scoring (p=2)</p>
+    </header>
+
+    <div class="search-card">
+      <div class="search-input-row">
+        <input
+          type="text"
+          id="queryInput"
+          placeholder="(algorithm OR model) AND NOT error"
+          autocomplete="off"
+          spellcheck="false"
+        />
+        <button id="searchBtn" onclick="runSearch()">Search</button>
+      </div>
+
+      <div class="method-row">
+        <label class="method-option">
+          <input type="radio" name="method" value="inverted" checked />
+          <span>Inverted Index</span>
+        </label>
+        <label class="method-option">
+          <input type="radio" name="method" value="sequential" />
+          <span>Sequential Search</span>
+        </label>
+      </div>
+
+      <p class="hint">
+        Operators: <code>AND</code> <code>OR</code> <code>NOT</code> &nbsp;|&nbsp;
+        Grouping: <code>(</code> <code>)</code> &nbsp;|&nbsp;
+        Example: <code>neural AND (network OR model) AND NOT error</code>
+      </p>
+    </div>
+
+    <div id="resultsSection">
+      <div id="statsBar" class="stats-bar"></div>
+      <p class="section-title" id="resultsTitle"></p>
+      <div id="resultsList" class="results-list"></div>
+    </div>
+  </div>
+
+  <script>
+    const queryInput = document.getElementById('queryInput');
+    const searchBtn  = document.getElementById('searchBtn');
+
+    queryInput.addEventListener('keydown', e => {
+      if (e.key === 'Enter') runSearch();
+    });
+
+    function getMethod() {
+      return document.querySelector('input[name="method"]:checked').value;
+    }
+
+    async function runSearch() {
+      const query = queryInput.value.trim();
+      if (!query) return;
+
+      searchBtn.disabled = true;
+      searchBtn.innerHTML = '<span class="spinner"></span>Searching...';
+
+      const section    = document.getElementById('resultsSection');
+      const statsBar   = document.getElementById('statsBar');
+      const resultsList = document.getElementById('resultsList');
+      const resultsTitle = document.getElementById('resultsTitle');
+
+      section.style.display = 'block';
+      statsBar.innerHTML = '';
+      resultsList.innerHTML = '';
+      resultsTitle.textContent = '';
+
+      try {
+        const resp = await fetch('/search', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({ query, method: getMethod() }),
+        });
+
+        const data = await resp.json();
+
+        if (!resp.ok) {
+          resultsList.innerHTML = `<div class="error-msg">${data.error || 'Unknown error'}</div>`;
+          return;
+        }
+
+        const methodLabel = data.method === 'inverted' ? 'Inverted Index' : 'Sequential Search';
+
+        statsBar.innerHTML = `
+          <div class="stat-pill highlight"><strong>${data.count}</strong> documents found</div>
+          <div class="stat-pill"><strong>${data.time_ms} ms</strong> search time</div>
+          <div class="stat-pill"><strong>${data.total_docs}</strong> total docs</div>
+          <div class="stat-pill"><strong>${methodLabel}</strong></div>
+        `;
+
+        if (data.count === 0) {
+          resultsList.innerHTML = '<div class="no-results">No documents matched your query.</div>';
+          return;
+        }
+
+        resultsTitle.textContent = `Results — sorted by relevance score`;
+
+        resultsList.innerHTML = data.results.map((r, i) => `
+          <div class="result-item">
+            <span class="result-rank">#${i + 1}</span>
+            <a class="result-filename" href="/document/${encodeURIComponent(r.filename)}?q=${encodeURIComponent(queryInput.value.trim())}">${escapeHtml(r.filename)}</a>
+            <div class="result-score">
+              <div class="score-bar-wrap">
+                <div class="score-bar">
+                  <div class="score-fill" style="width: ${(r.score * 100).toFixed(1)}%"></div>
+                </div>
+                <span class="score-value">${r.score.toFixed(4)}</span>
+              </div>
+            </div>
+          </div>
+        `).join('');
+
+      } catch (err) {
+        resultsList.innerHTML = `<div class="error-msg">Network error: ${escapeHtml(err.message)}</div>`;
+      } finally {
+        searchBtn.disabled = false;
+        searchBtn.textContent = 'Search';
+      }
+    }
+
+    function escapeHtml(str) {
+      return str.replace(/&/g,'&amp;').replace(/</g,'&lt;').replace(/>/g,'&gt;');
+    }
+  </script>
+</body>
+</html>

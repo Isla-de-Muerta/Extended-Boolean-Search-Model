@@ -1,0 +1,12 @@
+For Deep Learning & Machine Learning engineers out of all the probabilistic models in the world, Gaussian distribution model simply stands out. Even if you have never worked on an AI project, there is a significant chance that you have come across the Gaussian model.
+Gaussian distribution model, often identified with its iconic bell shaped curve, also referred as Normal distribution, is so popular mainly because of three reasons.
+Incredible number of processes in nature and social sciences naturally follows the Gaussian distribution. Even when they don’t, the Gaussian gives the best model approximation for these processes. Some examples include-
+Central limit theorem states that when we add large number of independent random variables, irrespective of the original distribution of these variables, their normalized sum tends towards a Gaussian distribution. For example, the distribution of total distance covered in an random walk tends towards a Gaussian probability distribution.
+The theorem’s implications include that large number of scientific and statistical methods that have been developed specifically for Gaussian models can also be applied to wide range of problems that may involve any other types of distributions.
+The theorem can also been seen as a explanation why many natural phenomena follow Gaussian distribution.
+Unlike many other distribution that changes their nature on transformation, a Gaussian tends to remain a Gaussian.
+For every Gaussian model approximation, there may exist a complex multi-parameter distribution that gives better approximation. But still Gaussian is preferred because it makes the math a lot simpler!
+Gaussian distribution is named after great mathematician and physicist Carl Friedrich Gauss.
+From a quick cheer to a standing ovation, clap to show how much you enjoyed this story.
+Finding equilibria among AI, philosophy, and economics.
+Sharing concepts, ideas, and codes.

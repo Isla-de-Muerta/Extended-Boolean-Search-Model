@@ -1,0 +1,226 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{ filename }}</title>
+  <style>
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      background: #0f1117;
+      color: #e2e8f0;
+      min-height: 100vh;
+      padding: 2rem 1rem;
+    }
+
+    .container {
+      max-width: 860px;
+      margin: 0 auto;
+    }
+
+    .back-link {
+      display: inline-flex;
+      align-items: center;
+      gap: 0.4rem;
+      color: #6366f1;
+      text-decoration: none;
+      font-size: 0.88rem;
+      font-weight: 600;
+      margin-bottom: 1.8rem;
+      transition: color 0.15s;
+    }
+
+    .back-link:hover { color: #818cf8; }
+
+    .back-link svg {
+      width: 14px;
+      height: 14px;
+      stroke: currentColor;
+      fill: none;
+      stroke-width: 2;
+      stroke-linecap: round;
+      stroke-linejoin: round;
+    }
+
+    .doc-label {
+      font-size: 0.75rem;
+      font-weight: 600;
+      letter-spacing: 0.08em;
+      text-transform: uppercase;
+      color: #475569;
+      margin-bottom: 0.5rem;
+    }
+
+    .doc-title {
+      font-size: 1.2rem;
+      font-weight: 600;
+      color: #c7d2fe;
+      font-family: 'Consolas', 'Courier New', monospace;
+      word-break: break-all;
+      margin-bottom: 1.8rem;
+    }
+
+    .doc-card {
+      background: #1e2130;
+      border: 1px solid #2d3347;
+      border-radius: 14px;
+      padding: 2rem 2.2rem;
+    }
+
+    .doc-card p {
+      font-size: 0.95rem;
+      line-height: 1.8;
+      color: #cbd5e1;
+      margin-bottom: 1.2rem;
+    }
+
+    .doc-card p:last-child {
+      margin-bottom: 0;
+    }
+
+    mark {
+      background: #4338ca;
+      color: #e0e7ff;
+      border-radius: 3px;
+      padding: 0 3px;
+    }
+
+    mark.current {
+      background: #f59e0b;
+      color: #1c1917;
+    }
+
+    .highlight-bar {
+      position: sticky;
+      top: 1rem;
+      display: flex;
+      align-items: center;
+      gap: 0.8rem;
+      background: #1e2130;
+      border: 1px solid #2d3347;
+      border-radius: 10px;
+      padding: 0.6rem 1rem;
+      margin-bottom: 1.2rem;
+      font-size: 0.85rem;
+      color: #94a3b8;
+      box-shadow: 0 4px 24px rgba(0,0,0,0.4);
+      z-index: 100;
+    }
+
+    .highlight-bar strong { color: #818cf8; }
+
+    .nav-btn {
+      padding: 0.3rem 0.75rem;
+      background: transparent;
+      border: 1px solid #3a4060;
+      border-radius: 6px;
+      color: #cbd5e1;
+      cursor: pointer;
+      font-size: 0.82rem;
+      transition: background 0.15s, border-color 0.15s;
+    }
+
+    .nav-btn:hover { background: #2d3347; border-color: #6366f1; }
+    .nav-btn:disabled { opacity: 0.3; cursor: not-allowed; }
+  </style>
+</head>
+<body>
+  <div class="container">
+
+    <a class="back-link" href="javascript:history.back()">
+      <svg viewBox="0 0 24 24"><polyline points="15 18 9 12 15 6"/></svg>
+      Back to results
+    </a>
+
+    <p class="doc-label">Document</p>
+    <p class="doc-title">{{ filename }}</p>
+
+    {% if terms %}
+    <div class="highlight-bar" id="highlightBar">
+      Found: <strong id="matchCount">0</strong> matches
+      &nbsp;
+      <button class="nav-btn" id="prevBtn" onclick="navigate(-1)">&#8593; Prev</button>
+      <button class="nav-btn" id="nextBtn" onclick="navigate(1)">&#8595; Next</button>
+      <span id="matchPos" style="margin-left:auto; color:#475569"></span>
+    </div>
+    {% endif %}
+
+    <div class="doc-card" id="docCard">
+      {% for paragraph in paragraphs %}
+        <p>{{ paragraph }}</p>
+      {% endfor %}
+    </div>
+
+  </div>
+
+  {% if terms %}
+  <script>
+    const terms = {{ terms | tojson }};
+    // Do not highlight logical operators AND/OR/NOT
+    const stopOps = new Set(['and', 'or', 'not']);
+    const filtered = terms.filter(t => !stopOps.has(t) && t.length > 1);
+
+    let marks = [];
+    let current = -1;
+
+    function highlight() {
+      if (!filtered.length) return;
+
+      // Regex: find words that start with any of the terms (supports stemming)
+      const pattern = filtered.map(t => t.replace(/[.*+?^${}()|[\]\\]/g, '\\$&')).join('|');
+      const re = new RegExp(`\\b(${pattern})\\b`, 'gi');
+
+      const card = document.getElementById('docCard');
+      const walker = document.createTreeWalker(card, NodeFilter.SHOW_TEXT);
+      const textNodes = [];
+      let node;
+      while (node = walker.nextNode()) textNodes.push(node);
+
+      textNodes.forEach(tn => {
+        if (!re.test(tn.nodeValue)) return;
+        re.lastIndex = 0;
+        const frag = document.createDocumentFragment();
+        let last = 0, m;
+        while ((m = re.exec(tn.nodeValue)) !== null) {
+          if (m.index > last) frag.appendChild(document.createTextNode(tn.nodeValue.slice(last, m.index)));
+          const mark = document.createElement('mark');
+          mark.textContent = m[0];
+          frag.appendChild(mark);
+          last = re.lastIndex;
+        }
+        if (last < tn.nodeValue.length) frag.appendChild(document.createTextNode(tn.nodeValue.slice(last)));
+        tn.parentNode.replaceChild(frag, tn);
+      });
+
+      marks = Array.from(document.querySelectorAll('mark'));
+      document.getElementById('matchCount').textContent = marks.length;
+
+      if (marks.length > 0) {
+        current = 0;
+        updateCurrent();
+      } else {
+        document.getElementById('highlightBar').style.display = 'none';
+      }
+    }
+
+    function updateCurrent() {
+      marks.forEach((m, i) => m.classList.toggle('current', i === current));
+      marks[current].scrollIntoView({ behavior: 'smooth', block: 'center' });
+      document.getElementById('matchPos').textContent = `${current + 1} / ${marks.length}`;
+      document.getElementById('prevBtn').disabled = current === 0;
+      document.getElementById('nextBtn').disabled = current === marks.length - 1;
+    }
+
+    function navigate(dir) {
+      if (!marks.length) return;
+      current = Math.max(0, Math.min(marks.length - 1, current + dir));
+      updateCurrent();
+    }
+
+    highlight();
+  </script>
+  {% endif %}
+</body>
+</html>

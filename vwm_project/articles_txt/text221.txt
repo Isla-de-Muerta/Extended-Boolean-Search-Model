@@ -1,0 +1,30 @@
+Here’s what’s trending this month in Artificial Intelligence. Topics include:
+Whether you’re experienced with Artificial Intelligence, or a newbie looking to learn the basics of AI, there’s something for everyone on this list.
+Disclosure: We receive compensation from the courses we feature.
+4.3/5 Stars || 17 Hours of Video || 58,823 Students
+Build an AI that combines the power of Data Science, Machine Learning and Deep Learning to create powerful AI for Real-World applications. You will also have the chance to understand the story behind Artificial Intelligence. Learn More.
+4.7/5 Stars || 8 Hours of Video || 15,063 Students
+Completely understand the relationship between reinforcement learning and psychology and on a technical level. Apply gradient-based supervised machine learning methods to reinforcement learning and implement 17 different reinforcement learning algorithms. Learn More.
+By Lance Ulanoff
+Have you heard about the Google Duplex yet? It’s pretty much the talk all over the internet. Google CEO Sundar Pichai has dropped its biggest bomb when they introduced Google Duplex to all. Take a look more on this story to know more.
+By Irhum Shafkat
+Understanding convolutions can often feel a bit unnerving yet it’s concept is fascinatingly powerful and highly extensible. Let’s try to break down the mechanics of the convolution operation, step-by-step, relate and explore it’s hierarchy into a more powerful one.
+By WiseWolf Fund
+AI is already shaping the economy, and in the near future, its effect may be even more significant. Ignoring the new technology and its influence on the global economic situation is a recipe for failure. Read more of this article now!
+By Sam Drozdov
+Machine learning is a “field of study that gives computers the ability to learn without being explicitly programmed”. Learn the basics of machine learning and how to apply it to the products you are building right now.
+By Aman Dalmia
+Having a great opportunity to interact with great minds is one of the awesome privileges one can keep to their knowledge and motivate them to avoid the mistakes in a much better manner.
+By Simon Greenman
+Welcome to AI gold rush! Check out this awesome article that talks about how companies and startups make money on AI and how it helps the economic growth as well.
+By Justin Lee
+Are chatbots hype over already? Find out why our industry massively overestimated the initial impact chatbots would have and a lot more reasons why chatbots are not on the trend anymore.
+By Daniel Jeffries
+AI could mean the end of all jobs for most people and that’s just terrifying, right? Check out this topic to get to know more about how will AI bring an explosion to new jobs.
+By George Seif
+Learn more about Google’s AutoML — a suite of machine learning tools that will allow one to easily train high-performance deep networks, without requiring the user to have any knowledge in AI.
+By James Loy
+Understand the inner workings of Deep Learning through Python with Neural Network. Know and train more about Neural Network from scratch.
+From a quick cheer to a standing ovation, clap to show how much you enjoyed this story.
+Creator of @codeburstio — Frequently posting web development tutorials & articles. Follow me on Twitter too: @BrandonMorelli
+bursts of tech to power through your day

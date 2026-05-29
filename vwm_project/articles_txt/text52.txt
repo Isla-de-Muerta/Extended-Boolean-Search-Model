@@ -1,0 +1,8 @@
+It’s very common for machine learning practitioners to have favorite algorithms. It’s a bit irrational, since no algorithm strictly dominates in all applications, the performance of ML algorithms varies wildly depending on the application and the dimensionality of the dataset. And even for a given problem and a given dataset, any single model will likely be beaten by an ensemble of diverse models trained by diverse algorithms anyway. But people have favorites nevertheless. Some like SVMs for the elegance of their formulation or the quality of the available implementations, some like decision rules for their simplicity and interpretability, and some are crazy about neural networks for their flexibility.
+My favorite out-of-the-box algorithm is (as you might have guessed) the Random Forest, and it’s the second modeling technique I typically try on any given data set (after a linear model).
+This beautiful visualization from scikit-learn illustrates the modelling capacity of a decision forest:
+Here’s a paper by Leo Breiman, the inventor of the algorithms describing random forests.
+Here’s another amazing paper by Rich Caruana et al. evaluating several supervised learning algorithms on many different datasets.
+From a quick cheer to a standing ovation, clap to show how much you enjoyed this story.
+Relevance engineer. Machine Learning practitioner and hobbyist. Former entrepreneur.
+Rants about machine learning and its future

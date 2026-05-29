@@ -1,0 +1,18 @@
+O Grupo de Estudo em Deep Learning de Brasília está planejando o próximo ciclo de encontros do grupo, que deve iniciar-se a partir do meio de junho de 2018. Ainda há tempo para manifestar suas preferências para participar do grupo!
+Para tal, favor preencher o seguinte questionário para que possamos agregar as preferências de nossa comunidade e selecionar as opções que melhor atenderem a todos: https://goo.gl/forms/H4K77sD1DxW6diIt1
+Agradecemos se puder divulgar o grupo junto a sua rede de contatos com interesse nos temas de aprendizado automático e Deep Learning, para que possamos iniciar o próximo ciclo já com o máximo de interessados desde o primeiro dia!
+Seguem abaixo alguns dos resultados iniciais do grupo:
+Quanto aos resultados inciais do questionário, segue uma síntese das primeiras 50 respostas:
+Dentre os tópicos de mais interesse destacam-se:
+1o Deep Learning: 87,5%
+2o Machine Learning: 78,6%
+3o Aplicações de Deep Learning em projetos: 69,6%
+4o Processamento de Linguagem Natural: 51,8%
+Preferência por curso:
+1o Machine Learning, da fast.ai: 67,9%
+2o Deep Learning, parte 2, da fast.ai: 46,4%
+3o Deep Learning, parte 1, da fast.ai: 44,6%
+Atenciosamente,
+Organização do Grupo de Estudo em Deep Learning, de Brasília
+From a quick cheer to a standing ovation, clap to show how much you enjoyed this story.
+Publicações dos membros do Grupo de Estudo em Deep Learning de Brasília

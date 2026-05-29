@@ -1,0 +1,69 @@
+There’s a huge difference between reading about Reinforcement Learning and actually implementing it.
+In this post, you’ll implement a Neural Network for Reinforcement Learning and see it learn more and more as it finally becomes good enough to beat the computer in Pong! You can play around with other such Atari games at the OpenAI Gym.
+By the end of this post, you’ll be able to do the following:
+The code and the idea are all tightly based on Andrej Karpathy’s blog post. The code in me_pong.py is intended to be a simpler to follow version of pong.py which was written by Dr. Karpathy.
+To follow along, you’ll need to know the following:
+If you want a deeper dive into the material at hand, read the blog post on which all of this is based. This post is meant to be a simpler introduction to that material.
+Great! Let’s get started.
+We are given the following:
+Can we use these pieces to train our agent to beat the computer? Moreover, can we make our solution generic enough so it can be reused to win in games that aren’t pong?
+Indeed, we can! Andrej does this by building a Neural Network that takes in each image and outputs a command to our AI to move up or down.
+We can break this down a bit more into the following steps:
+Our Neural Network, based heavily on Andrej’s solution, will do the following:
+Ok now that we’ve described the problem and its solution, let’s get to writing some code!
+We’re now going to follow the code in me_pong.py. Please keep it open and read along! The code starts here:
+First, let’s use OpenAI Gym to make a game environment and get our very first image of the game.
+Next, we set a bunch of parameters based off of Andrej’s blog post. We aren’t going to worry about tuning them but note that you can probably get better performance by doing so. The parameters we will use are:
+Then, we set counters, initial values, and the initial weights in our Neural Network.
+Weights are stored in matrices. Layer 1 of our Neural Network is a 200 x 6400 matrix representing the weights for our hidden layer. For layer 1, element w1_ij represents the weight of neuron i for input pixel j in layer 1.
+Layer 2 is a 200 x 1 matrix representing the weights of the output of the hidden layer on our final output. For layer 2, element w2_i represents the weights we place on the activation of neuron i in the hidden layer.
+We initialize each layer’s weights with random numbers for now. We divide by the square root of the number of the dimension size to normalize our weights.
+Next, we set up the initial parameters for RMSProp (a method for updating weights that we will discuss later). Don’t worry too much about understanding what you see below. I’m mainly bringing it up here so we can continue to follow along the main code block.
+We’ll need to collect a bunch of observations and intermediate values across the episode and use those to compute the gradient at the end based on the result. The below sets up the arrays where we’ll collect all that information.
+Ok we’re all done with the setup! If you were following, it should look something like this:
+Phew. Now for the fun part!
+The crux of our algorithm is going to live in a loop where we continually make a move and then learn based on the results of the move. We’ll put everything in a while block for now but in reality you might set up a break condition to stop the process.
+The first step to our algorithm is processing the image of the game that OpenAI Gym passed us. We really don’t care about the entire image - just certain details. We do this below:
+Let’s dive into preprocess_observations to see how we convert the image OpenAI Gym gives us into something we can use to train our Neural Network. The basic steps are:
+Now that we’ve preprocessed the observations, let’s move on to actually sending the observations through our neural net to generate the probability of telling our AI to move up. Here are the steps we’ll take:
+How exactly does apply_neural_nets take observations and weights and generate a probability of going up? This is just the forward pass of the Neural Network. Let’s look at the code below for more information:
+As you can see, it’s not many steps at all! Let’s go step by step:
+Let’s return to the main algorithm and continue on. Now that we have obtained a probability of going up, we need to now record the results for later learning and choose an action to tell our AI to implement:
+We choose an action by flipping an imaginary coin that lands “up” with probability up_probability and down with 1 - up_probability. If it lands up, we choose tell our AI to go up and if not, we tell it to go down. We also
+Having done that, we pass the action to OpenAI Gym via env.step(action).
+Ok we’ve covered the first half of the solution! We know what action to tell our AI to take. If you’ve been following along, your code should look like this:
+Now that we’ve made our move, it’s time to start learning so we figure out the right weights in our Neural Network!
+Learning is all about seeing the result of the action (i.e. whether or not we won the round) and changing our weights accordingly. The first step to learning is asking the following question:
+Mathematically, this is just the derivative of our result with respect to the outputs of our final layer. If L is the value of our result to us and f is the function that gives us the activations of our final layer, this derivative is just ∂L/∂f.
+In a binary classification context (i.e. we just have to tell the AI one of two actions, up or down), this derivative turns out to be
+Note that σ in the above equation represents the sigmoid function. Read the Attribute Classification section here for more information about how we get the above derivative. We simplify this further below:
+After one action(moving the paddle up or down), we don’t really have an idea of whether or not this was the right action. So we’re going to cheat and treat the action we end up sampling from our probability as the correct action.
+Our predicion for this round is going to be the probability of going up we calculated. Using that, we have that ∂L/∂f can be computed by
+Awesome! We have the gradient per action.
+The next step is to figure out how we learn after the end of an episode (i.e. when we or our opponent miss the ball and someone gets a point). We do this by computing the policy gradient of the network at the end of each episode. The intuition here is that if we won the round, we’d like our network to generate more of the actions that led to us winning. Alternatively, if we lose, we’re going to try and generate less of these actions.
+OpenAI Gym provides us the handy done variable to tell us when an episode finishes (i.e. we missed the ball or our opponent missed the ball). When we notice we are done, the first thing we do is compile all our observations and gradient calculations for the episode. This allows us to apply our learnings over all the actions in the episode.
+Next, we want to learn in such a way that actions taken towards the end of an episode more heavily influence our learning than actions taken at the beginning. This is called discounting.
+Think about it this way - if you moved up at the first frame of the episode, it probably had very little impact on whether or not you win. However, closer to the end of the episode, your actions probably have a much larger effect as they determine whether or not your paddle reaches the ball and how your paddle hits the ball.
+We’re going to take this weighting into account by discounting our rewards such that rewards from earlier frames are discounted a lot more than rewards for later frames. After this, we’re going to finally use backpropagation to compute the gradient (i.e. the direction we need to move our weights to improve).
+Let’s dig in a bit into how the policy gradient for the episode is computed. This is one of the most important parts of Reinforcement Learning as it’s how our agent figures out how to improve over time.
+To begin with, if you haven’t already, read this excerpt on backpropagation from Michael Nielsen’s excellent free book on Deep Learning.
+As you’ll see in that excerpt, there are four fundamental equations of backpropogation, a technique for computing the gradient for our weights.
+Our goal is to find ∂C/∂w1 (BP4), the derivative of the cost function with respect to the first layer’s weights, and ∂C/∂w2, the derivative of the cost function with respect to the second layer’s weights. These gradients will help us understand what direction to move our weights in for the greatest improvement.
+To begin with, let’s start with ∂C/∂w2. If a^l2 is the activations of the hidden layer (layer 2), we see that the formula is:
+Indeed, this is exactly what we do here:
+Next, we need to calculate ∂C/∂w1. The formula for that is:
+and we also know that a^l1 is just our observation_values.
+So all we need now is δ^l2. Once we have that, we can calculate ∂C/∂w1 and return. We do just that below:
+If you’ve been following along, your function should look like this:
+With that, we’ve finished backpropagation and computed our gradients!
+After we have finished batch_size episodes, we finally update our weights for our Neural Network and implement our learnings.
+To update the weights, we simply apply RMSProp, an algorithm for updating weights described by Sebastian Reuder here.
+We implement this below:
+This is the step that tweaks our weights and allows us to get better over time.
+This is basically it! Putting it altogether it should look like this.
+You just coded a full Neural Network for playing Pong! Uncomment env.render() and run it for 3–4 days to see it finally beat the computer! You’ll need to do some pickling as done in Andrej Karpathy’s solution to be able to visualize your results when you win.
+According to the blog post, this algorithm should take around 3 days of training on a Macbook to start beating the computer.
+Consider tweaking the parameters or using Convolutional Neural Nets to boost the performance further.
+If you want a further primer into Neural Networks and Reinforcement Learning, there are some great resources to learn more (I work at Udacity as the Director of Machine Learning programs):
+From a quick cheer to a standing ovation, clap to show how much you enjoyed this story.
+@dhruvp. VP Eng @Athelas. MIT Math and CS Undergrad ’13. MIT CS Masters ’14. Previously: Director of AI Programs @ Udacity.
